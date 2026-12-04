@@ -7,3 +7,4 @@ demo-assets
 dist-demo
 Otavio-Gestao-Demo.html
 *.tsbuildinfo
+.env.local.bak*
