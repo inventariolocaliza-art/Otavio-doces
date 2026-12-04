@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-cream font-sans text-gray-900 antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  input[type='date'], input[type='datetime-local'], input[type='month'], input[type='time'] { @apply min-w-0; }
+  ::selection { background: #DDB875; color: #293B31; }
+}
+
+@layer components {
+  /* Cartão de vidro (padrão visual de todos os cards) */
+  .glass {
+    @apply rounded-[28px] border border-white/70 bg-white/55 shadow-[0_8px_32px_rgba(41,59,49,0.10)] backdrop-blur-xl;
+  }
+  /* Cartão de destaque escuro (verde floresta + brilho dourado) */
+  .glass-dark {
+    @apply relative overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-forest-600 via-forest to-forest-800 text-white shadow-[0_10px_36px_rgba(41,59,49,0.28)];
+  }
+  .glass-dark::before {
+    content: ''; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 9999px;
+    background: rgba(221, 184, 117, 0.22); filter: blur(28px); pointer-events: none;
+  }
+  /* Pílula de vidro (abas, filtros) */
+  .glass-pill {
+    @apply rounded-full border border-white/70 bg-white/55 shadow-[0_4px_20px_rgba(41,59,49,0.08)] backdrop-blur-xl;
+  }
+  /* Chip de ícone */
+  .glass-chip {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/80 bg-white/70 text-forest;
+  }
+}
+
+@layer utilities {
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+  .animate-in { animation: fade-up 0.18s ease-out; }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------------- Logo animada ---------------- */
+.logo-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: logo-draw 1.4s cubic-bezier(.65, 0, .35, 1) forwards; transform-origin: center; transform: rotate(-90deg); transform-box: fill-box; }
+.logo-draw-delay { animation-delay: 0.25s; }
+@keyframes logo-draw { to { stroke-dashoffset: 0; } }
+
+.logo-fade-in { opacity: 0; animation: logo-fade 0.8s ease-out forwards; }
+@keyframes logo-fade { to { opacity: 1; } }
+
+.logo-letter { opacity: 0; transform: translateY(14px); filter: blur(6px); animation: logo-letter 0.7s cubic-bezier(.2, .7, .2, 1) forwards; }
+@keyframes logo-letter { to { opacity: 1; transform: none; filter: blur(0); } }
+
+.logo-shine {
+  color: transparent;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 246, 220, .85) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%; background-position: 130% 0;
+  -webkit-background-clip: text; background-clip: text;
+  animation: logo-shine 6s ease-in-out 1.6s infinite;
+}
+@keyframes logo-shine { 0% { background-position: 130% 0; } 35%, 100% { background-position: -30% 0; } }
+
+.logo-line-l, .logo-line-r { transform: scaleX(0); animation: logo-line 0.9s cubic-bezier(.2, .7, .2, 1) 1.2s forwards; }
+.logo-line-l { transform-origin: right; }
+.logo-line-r { transform-origin: left; }
+@keyframes logo-line { to { transform: scaleX(1); } }
+
+.logo-tracking { opacity: 0; letter-spacing: 1.1em; animation: logo-tracking 1.2s cubic-bezier(.2, .7, .2, 1) 1.4s forwards; }
+@keyframes logo-tracking { to { opacity: 1; letter-spacing: 0.55em; } }
+
+.logo-glow { animation: logo-glow 8s ease-in-out infinite; }
+@keyframes logo-glow { 0%, 100% { opacity: .35; transform: scale(1); } 50% { opacity: .6; transform: scale(1.08); } }
+
+.logo-shimmer-hover { background: linear-gradient(105deg, #DDB875 40%, #F7E7C2 50%, #DDB875 60%); background-size: 250% 100%; background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent; transition: background-position 1s ease; }
+.group:hover .logo-shimmer-hover { background-position: 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-draw, .logo-fade-in, .logo-letter, .logo-line-l, .logo-line-r, .logo-tracking { animation: none; opacity: 1; transform: none; filter: none; stroke-dashoffset: 0; }
+  .logo-tracking { letter-spacing: 0.55em; }
+  .logo-shine, .logo-glow { animation: none; }
+  .logo-shine { display: none; }
+}
+
+/* Recharts */
+.recharts-cartesian-axis-tick-value { font-size: 11px; fill: #6b7280; }
+.recharts-legend-item-text { font-size: 12px; color: #374151 !important; }
+.recharts-tooltip-wrapper { outline: none; }
