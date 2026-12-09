@@ -206,6 +206,7 @@ export default function EstoquePage() {
                 },
               },
               { key: 'min', header: 'Mínimo', align: 'right', hideOnMobile: true, render: (p) => <span className="tabular-nums text-gray-600">{num(p.min_qty)}</span> },
+              { key: 'price', header: 'Preço de venda', align: 'right', render: (p) => <span className="tabular-nums font-semibold text-forest">{p.sale_price !== null ? brl(p.sale_price) : '—'}</span> },
               { key: 'cost', header: 'Custo médio', align: 'right', hideOnMobile: true, render: (p) => <span className="tabular-nums">{brl(p.avg_cost)}</span> },
               { key: 'value', header: 'Valor total', align: 'right', hideOnMobile: true, render: (p) => <span className="tabular-nums">{brl(Math.max(0, p.current_qty) * p.avg_cost)}</span> },
               {
