@@ -16,6 +16,7 @@ import m6 from '../../supabase/migrations/0006_product_photos.sql?raw';
 import m7 from '../../supabase/migrations/0007_vitrine.sql?raw';
 import m8 from '../../supabase/migrations/0008_pedidos_site.sql?raw';
 import m10 from '../../supabase/migrations/0010_product_description.sql?raw';
+import m11 from '../../supabase/migrations/0011_product_featured.sql?raw';
 import { seedDemo } from './seed';
 
 export const DEMO_DB_NAME = 'otavio-demo-v1';
@@ -109,6 +110,9 @@ async function create(): Promise<PGlite> {
   // Descrição do produto (0010)
   const hasDesc = await pg.query(`select 1 from information_schema.columns where table_schema = 'public' and table_name = 'products' and column_name = 'description'`);
   if (!hasDesc.rows.length) await pg.exec(m10);
+  // Destaques do cardápio (0011)
+  const hasFeat = await pg.query(`select 1 from information_schema.columns where table_schema = 'public' and table_name = 'products' and column_name = 'featured'`);
+  if (!hasFeat.rows.length) await pg.exec(m11);
   await addDemoPhotos(pg);
   progress('Pronto');
   return pg;

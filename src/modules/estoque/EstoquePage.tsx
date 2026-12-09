@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useUrlAction } from '@/hooks/useUrlAction';
-import { Package, Plus, AlertTriangle, CalendarClock, Coins, Pencil, History, ArrowLeftRight, Boxes, List, LayoutGrid, Store, ExternalLink, Power } from 'lucide-react';
+import { Package, Plus, AlertTriangle, CalendarClock, Coins, Pencil, History, ArrowLeftRight, Boxes, List, LayoutGrid, Store, ExternalLink, Power, Star } from 'lucide-react';
 import { supabase, must } from '@/lib/supabase';
 import { friendlyError } from '@/lib/errors';
 import { useFetch } from '@/hooks/useFetch';
@@ -40,9 +40,30 @@ function cardapioUrl() {
   return import.meta.env.MODE === 'demo' ? `${location.href.split('#')[0]}#/cardapio` : `${location.origin}/cardapio`;
 }
 
-function Gallery({ products, loading, onPhoto, onMove, onEdit, onShowcase }: {
+/** Estrela: liga/desliga o produto nos destaques do cardápio. */
+function FeatureButton({ p, onDone }: { p: Product; onDone: () => void }) {
+  const { toast } = useUI();
+  const [busy, setBusy] = useState(false);
+  if (!isSellable(p)) return null;
+  async function toggle() {
+    setBusy(true);
+    const { error } = await supabase.from('products').update({ featured: !p.featured }).eq('id', p.id);
+    setBusy(false);
+    if (error) return toast.error(friendlyError(error));
+    toast.success(p.featured ? `${p.name} saiu dos destaques.` : `${p.name} entrou nos destaques do cardápio.`);
+    onDone();
+  }
+  return (
+    <Button size="icon" variant="ghost" onClick={toggle} disabled={busy || !p.active} aria-pressed={p.featured}
+      title={p.featured ? 'Tirar dos destaques do cardápio' : 'Colocar nos destaques do cardápio'}>
+      <Star className={`h-4 w-4 ${p.featured ? 'fill-gold text-gold-700' : ''}`} />
+    </Button>
+  );
+}
+
+function Gallery({ products, loading, onPhoto, onMove, onEdit, onShowcase, onFeatured }: {
   products: Product[]; loading: boolean; onPhoto: (p: Product) => void; onMove: (p: Product) => void; onEdit: (p: Product) => void;
-  onShowcase: (p: Product) => void;
+  onShowcase: (p: Product) => void; onFeatured: () => void;
 }) {
   if (loading) return <Spinner />;
   if (!products.length) return <p className="p-10 text-center text-sm text-gray-500">Nenhum produto encontrado.</p>;
@@ -70,6 +91,7 @@ function Gallery({ products, loading, onPhoto, onMove, onEdit, onShowcase }: {
               <div className="mt-2 flex gap-1">
                 <Button size="sm" variant="subtle" className="flex-1" icon={<ArrowLeftRight className="h-3.5 w-3.5" />} onClick={() => onMove(p)} disabled={!p.active}>Movimentar</Button>
                 {isSellable(p) && <Button size="icon" variant="ghost" title="Vitrine" onClick={() => onShowcase(p)} disabled={!p.active}><Store className="h-4 w-4" /></Button>}
+                <FeatureButton p={p} onDone={onFeatured} />
                 <Button size="icon" variant="ghost" title="Editar" onClick={() => onEdit(p)}><Pencil className="h-4 w-4" /></Button>
               </div>
             </div>
@@ -202,7 +224,7 @@ export default function EstoquePage() {
           </div>
           {layout === 'galeria' ? (
             <Gallery products={filtered} loading={products.loading}
-              onPhoto={setViewPhoto} onMove={setMoving} onShowcase={setShowcase} onEdit={(p) => { setEditing(p); setFormOpen(true); }} />
+              onPhoto={setViewPhoto} onMove={setMoving} onShowcase={setShowcase} onFeatured={reload} onEdit={(p) => { setEditing(p); setFormOpen(true); }} />
           ) : (
           <DataTable
             rows={filtered}
@@ -258,6 +280,7 @@ export default function EstoquePage() {
                       <span className="hidden sm:inline">Movimentar</span>
                     </Button>
                     {isSellable(p) && <Button size="icon" variant="ghost" title="Vitrine" onClick={() => setShowcase(p)} disabled={!p.active}><Store className="h-4 w-4" /></Button>}
+                    <FeatureButton p={p} onDone={reload} />
                     <Button size="icon" variant="ghost" title="Histórico" onClick={() => setHistory(p)}><History className="h-4 w-4" /></Button>
                     <Button size="icon" variant="ghost" title="Editar" onClick={() => { setEditing(p); setFormOpen(true); }}><Pencil className="h-4 w-4" /></Button>
                   </div>

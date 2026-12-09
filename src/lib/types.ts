@@ -39,6 +39,8 @@ export interface Product {
   image_path: string | null;
   /** do que é feito — aparece no cardápio */
   description: string | null;
+  /** escolhido para os destaques do cardápio */
+  featured: boolean;
   active: boolean;
   created_at: string;
   product_categories?: { name: string } | null;

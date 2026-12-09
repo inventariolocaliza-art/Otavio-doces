@@ -16,6 +16,7 @@ import { AddButton, CartBar, OrderSheet, canOrder, useCart } from './Pedido';
 interface MenuItem {
   id: string; name: string; category: string | null; unit: string; sale_price: number | null;
   image_path: string | null; showcase_qty: number; stock_qty: number; updated_at: string; description: string | null;
+  featured: boolean;
 }
 
 const REFRESH_MS = 30_000;
@@ -104,11 +105,14 @@ export default function CardapioPage() {
   }, [load]);
 
   const all = useMemo(() => items ?? [], [items]);
-  // destaque: o que está na vitrine primeiro, depois o que só tem no estoque
-  const featured = useMemo(() => [
-    ...all.filter((i) => i.showcase_qty > 0),
-    ...all.filter((i) => i.showcase_qty <= 0 && i.stock_qty > 0),
-  ], [all]);
+  // destaque: os escolhidos no Estoque (estrela); sem nenhum escolhido, vitrine primeiro e depois estoque
+  const featured = useMemo(() => {
+    const picked = all.filter((i) => i.featured && !soldOut(i));
+    return picked.length ? picked : [
+      ...all.filter((i) => i.showcase_qty > 0),
+      ...all.filter((i) => i.showcase_qty <= 0 && i.stock_qty > 0),
+    ];
+  }, [all]);
   const available = all.filter((i) => !soldOut(i)).length;
   const ordering = store?.accept_orders ?? false;
   const cartLines = all.filter((i) => cart[i.id] > 0 && canOrder(i));
