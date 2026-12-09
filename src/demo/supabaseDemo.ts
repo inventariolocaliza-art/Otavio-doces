@@ -353,6 +353,8 @@ export const supabase = {
   },
 };
 
+export const signupClient = supabase; // demonstração: signUp responde "indisponível"
+
 export async function rpc<T = unknown>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await callRpc(fn, args);
   if (error) throw error;

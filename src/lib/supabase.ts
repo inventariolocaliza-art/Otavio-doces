@@ -34,6 +34,11 @@ export const supabase = createClient(url || 'http://localhost:54321', key || 'an
   auth: { persistSession: true, autoRefreshToken: true, storage: authStorage },
 });
 
+/** Cliente sem sessão guardada: o proprietário cria contas de outros sem ser desconectado. */
+export const signupClient = createClient(url || 'http://localhost:54321', key || 'anon-key-ausente', {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'otavio-signup' },
+});
+
 /** Executa uma função (RPC) do banco e lança o erro em caso de falha. */
 export async function rpc<T = unknown>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);

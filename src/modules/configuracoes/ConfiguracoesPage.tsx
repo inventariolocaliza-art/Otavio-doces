@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Pencil, ShieldCheck, UserCheck, UserX, Eye } from 'lucide-react';
-import { supabase, must } from '@/lib/supabase';
+import { Pencil, ShieldCheck, UserCheck, UserX, Eye, UserPlus } from 'lucide-react';
+import { supabase, signupClient, must } from '@/lib/supabase';
 import type { AuditLog, Profile } from '@/lib/types';
 import { MODULES, type ModuleKey } from '@/lib/constants';
 import { fmtDateTime, tsRange } from '@/lib/format';
@@ -83,6 +83,7 @@ function UsersTab() {
   const { profile: me, refreshProfile } = useAuth();
   const users = useFetch(async () => must(await supabase.from('profiles').select('*').order('created_at')) as Profile[], []);
   const [edit, setEdit] = useState<Profile | null>(null);
+  const [creating, setCreating] = useState(false);
   const pending = (users.data ?? []).filter((u) => !u.active && u.modules.length === 0);
 
   return (
@@ -92,7 +93,8 @@ function UsersTab() {
           <strong>{pending.length} usuário(s) aguardando liberação.</strong> Clique em editar para ativar e escolher os módulos permitidos.
         </div>
       )}
-      <Card padded={false} title="Usuários do sistema" subtitle="Novos funcionários criam a própria conta na tela de login e aparecem aqui para liberação.">
+      <Card padded={false} title="Usuários do sistema" subtitle="Crie o acesso aqui ou peça ao funcionário para se cadastrar na tela de login."
+        actions={<Button onClick={() => setCreating(true)}><UserPlus className="h-4 w-4" />Novo usuário</Button>}>
         <DataTable rows={users.data} loading={users.loading} error={users.error} rowKey={(u) => u.id}
           columns={[
             { key: 'n', header: 'Usuário', render: (u) => <div><p className="font-medium">{u.full_name || '—'} {u.id === me?.id && <span className="text-xs text-gray-400">(você)</span>}</p><p className="text-xs text-gray-500">{u.email}</p></div> },
@@ -111,7 +113,52 @@ function UsersTab() {
           ]} />
       </Card>
       <UserModal user={edit} onClose={() => setEdit(null)} onSaved={() => { users.reload(); refreshProfile(); }} />
+      {creating && <NewUserModal onClose={() => setCreating(false)} onCreated={(p) => { setCreating(false); users.reload(); setEdit(p); }} />}
     </div>
+  );
+}
+
+function NewUserModal({ onClose, onCreated }: { onClose: () => void; onCreated: (p: Profile) => void }) {
+  const { toast } = useUI();
+  const [name, setName] = useState('');
+  const [login, setLogin] = useState('');
+  const [pwd, setPwd] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function create() {
+    const l = login.trim().toLowerCase();
+    // igual ao login: nome de usuário sem "@" vira usuario@otavio.local
+    const email = l.includes('@') ? l : `${l}@otavio.local`;
+    if (name.trim().length < 2) return toast.error('Informe o nome.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast.error('Informe um usuário ou e-mail válido.');
+    if (pwd.length < 6) return toast.error('A senha deve ter pelo menos 6 caracteres.');
+    setBusy(true);
+    try {
+      const { data, error } = await signupClient.auth.signUp({ email, password: pwd, options: { data: { full_name: name.trim() } } });
+      if (error) throw error;
+      // Supabase devolve usuário sem identidades quando o e-mail já existe
+      if (!data.user || data.user.identities?.length === 0) throw new Error('Já existe um usuário com esse e-mail.');
+      if (data.session) await signupClient.auth.signOut();
+      const profile = must(await supabase.from('profiles').select('*').eq('id', data.user.id).single()) as Profile;
+      toast.success(data.session ? 'Usuário criado. Agora escolha os módulos e libere o acesso.' : 'Usuário criado. Ele precisa confirmar pelo link enviado ao e-mail antes de entrar.');
+      onCreated(profile);
+    } catch (err) {
+      toast.error(friendlyError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal open onClose={onClose} title="Novo usuário"
+      footer={<><Button variant="ghost" onClick={onClose}>Cancelar</Button><Button onClick={create} loading={busy}>Criar usuário</Button></>}>
+      <div className="space-y-4">
+        <Input label="Nome" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+        <Input label="Usuário ou e-mail" value={login} onChange={(e) => setLogin(e.target.value)} autoCapitalize="none" autoComplete="off"
+          hint="Pode ser só um nome, ex.: maria. Ela entra com esse nome e a senha abaixo." />
+        <Input label="Senha" type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} autoComplete="new-password" hint="Mínimo de 6 caracteres." />
+      </div>
+    </Modal>
   );
 }
 
