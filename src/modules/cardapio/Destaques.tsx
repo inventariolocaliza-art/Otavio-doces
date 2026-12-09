@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Pause, Play, ArrowDownRight, Store, Cake } from 'lucide-react';
 import { productPhotoUrl } from '@/lib/productPhotos';
-import { brl, num } from '@/lib/format';
+import { brl } from '@/lib/format';
 
 /**
  * Destaque do cardápio: um doce por vez num "prato" que gira ao trocar,
@@ -158,15 +158,10 @@ export function Destaques({ items, onShowInMenu, renderAction }: {
               {item.unit !== 'un' && <span className="ml-2 text-xs text-gray-500">por {item.unit}</span>}
               <h3 className="mt-4 text-lg font-bold leading-tight text-forest">{item.name}</h3>
               <p className="mt-0.5 text-[11px] text-gray-400">{item.description || 'Otávio Augusto · Doces finos'}</p>
-              <div className="mt-4 rounded-2xl bg-gold-50 p-3">
-                <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-gold-700"><Store className="h-3 w-3" />Vitrine</p>
-                <p className={`mt-1 text-2xl font-bold tabular-nums ${item.showcase_qty > 0 ? 'text-forest' : 'text-gray-300'}`}>
-                  {num(item.showcase_qty)}<span className="ml-1 text-xs font-medium text-gray-500">{item.unit}</span>
-                </p>
-              </div>
-              <p className="mt-4 text-sm text-gray-600">
+              <p className="mt-4 flex items-center gap-1.5 text-sm text-gray-600">
+                <Store className="h-4 w-4 text-gold-700" aria-hidden="true" />
                 {item.showcase_qty > 0
-                  ? `${num(item.showcase_qty)} ${item.unit} prontos na vitrine para levar agora.`
+                  ? 'Pronto na vitrine para levar agora.'
                   : 'Acabou na vitrine — pergunte no balcão.'}
               </p>
               {renderAction && <div className="mt-4 flex justify-center">{renderAction(item)}</div>}

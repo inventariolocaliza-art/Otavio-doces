@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Search, RefreshCw, Store, Cake, WifiOff, X } from 'lucide-react';
 import { rpc } from '@/lib/supabase';
 import { productPhotoUrl } from '@/lib/productPhotos';
-import { brl, fmtTime, num, TZ } from '@/lib/format';
+import { brl, fmtTime, TZ } from '@/lib/format';
 import { LogoMark } from '@/components/brand/Logo';
 import { Destaques } from './Destaques';
 import { AddButton, CartBar, OrderSheet, canOrder, useCart } from './Pedido';
@@ -38,8 +38,7 @@ function Availability({ item }: { item: MenuItem }) {
     <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium uppercase tracking-[0.12em]">
       <span className={`flex items-center gap-1.5 ${item.showcase_qty > 0 ? 'text-forest' : 'text-gold-700'}`}>
         <Store className="h-3.5 w-3.5" aria-hidden="true" />
-        Vitrine <b className="tabular-nums">{num(item.showcase_qty)}</b>
-        {item.showcase_qty <= 0 && <span className="normal-case tracking-normal italic">· repor</span>}
+        {item.showcase_qty > 0 ? 'Na vitrine' : <>Vitrine <span className="normal-case tracking-normal italic">· repor</span></>}
       </span>
     </p>
   );
