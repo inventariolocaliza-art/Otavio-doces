@@ -61,12 +61,12 @@ export function LoginPage() {
         loginPrefs.setLastUser(remember ? login : null);
       } else if (mode === 'cadastrar') {
         const { data, error } = await supabase.auth.signUp({
-          email, password, options: { data: { full_name: name.trim() }, emailRedirectTo: window.location.origin },
+          email: login, password, options: { data: { full_name: name.trim() }, emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
         if (!data.session) setNotice('Conta criada! Confirme seu e-mail pelo link enviado e depois entre no sistema.');
       } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/redefinir-senha' });
+        const { error } = await supabase.auth.resetPasswordForEmail(login, { redirectTo: window.location.origin + '/redefinir-senha' });
         if (error) throw error;
         setNotice('Enviamos um link de redefinição de senha para o seu e-mail.');
       }
