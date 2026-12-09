@@ -9,7 +9,7 @@ import { parseNum, toInput } from '@/lib/format';
 import { useUI } from '@/contexts/UIContext';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import { Checkbox, Input, NumberInput, Select } from '@/components/ui/Field';
+import { Checkbox, Input, NumberInput, Select, Textarea } from '@/components/ui/Field';
 
 interface Props {
   open: boolean;
@@ -23,7 +23,7 @@ interface Props {
 
 const empty = {
   name: '', kind: 'ingrediente', category_id: '', unit: 'kg', current_qty: '', min_qty: '', avg_cost: '', sale_price: '',
-  supplier_id: '', expiry_date: '', storage_location: '', sku: '', ncm: '', active: true,
+  supplier_id: '', expiry_date: '', storage_location: '', sku: '', ncm: '', description: '', active: true,
 };
 
 export function ProductForm({ open, onClose, onSaved, product, categories, suppliers, defaultKind }: Props) {
@@ -55,7 +55,7 @@ export function ProductForm({ open, onClose, onSaved, product, categories, suppl
         name: product.name, kind: product.kind, category_id: product.category_id ?? '', unit: product.unit,
         current_qty: toInput(product.current_qty), min_qty: toInput(product.min_qty), avg_cost: toInput(product.avg_cost, 4),
         sale_price: toInput(product.sale_price, 2), supplier_id: product.supplier_id ?? '', expiry_date: product.expiry_date ?? '',
-        storage_location: product.storage_location ?? '', sku: product.sku ?? '', ncm: product.ncm ?? '', active: product.active,
+        storage_location: product.storage_location ?? '', sku: product.sku ?? '', ncm: product.ncm ?? '', description: product.description ?? '', active: product.active,
       });
     } else {
       setF({ ...empty, kind: defaultKind ?? 'ingrediente', unit: defaultKind === 'produto_acabado' ? 'un' : 'kg' });
@@ -83,7 +83,7 @@ export function ProductForm({ open, onClose, onSaved, product, categories, suppl
     const payload: Record<string, unknown> = {
       name: f.name.trim(), kind: f.kind, category_id: f.category_id || null, unit: f.unit, min_qty: min, avg_cost: cost,
       sale_price: price, supplier_id: f.supplier_id || null, expiry_date: f.expiry_date || null,
-      storage_location: f.storage_location.trim() || null, sku: f.sku.trim() || null, ncm: f.ncm || null, active: f.active,
+      storage_location: f.storage_location.trim() || null, sku: f.sku.trim() || null, ncm: f.ncm || null, description: f.description.trim() || null, active: f.active,
     };
     if (!editing) payload.current_qty = qty;
 
@@ -179,6 +179,8 @@ export function ProductForm({ open, onClose, onSaved, product, categories, suppl
         <Input label="Local de armazenamento" value={f.storage_location} onChange={(e) => set('storage_location', e.target.value)} placeholder="Ex.: Geladeira 1, Prateleira A" />
         <Input label="Código interno (SKU)" value={f.sku} onChange={(e) => set('sku', e.target.value)} />
         {sells && <Input label="NCM (para nota fiscal)" value={f.ncm} onChange={(e) => set('ncm', e.target.value.replace(/\D/g, '').slice(0, 8))} error={errors.ncm} placeholder="8 dígitos" />}
+        {sells && <Textarea label="Descrição (do que é feito)" value={f.description} onChange={(e) => set('description', e.target.value)}
+          wrapClassName="sm:col-span-2" rows={2} maxLength={300} placeholder="Ex.: Chocolate belga, leite condensado e granulado" hint="Aparece no cardápio online." />}
         {editing && (
           <div className="sm:col-span-2">
             <Checkbox label="Produto ativo" hint="Produtos inativos não aparecem nas vendas e compras, mas o histórico é mantido." checked={f.active} onChange={(v) => set('active', v)} />

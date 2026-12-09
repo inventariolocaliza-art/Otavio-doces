@@ -15,7 +15,7 @@ import { AddButton, CartBar, OrderSheet, canOrder, useCart } from './Pedido';
 
 interface MenuItem {
   id: string; name: string; category: string | null; unit: string; sale_price: number | null;
-  image_path: string | null; showcase_qty: number; stock_qty: number; updated_at: string;
+  image_path: string | null; showcase_qty: number; stock_qty: number; updated_at: string; description: string | null;
 }
 
 const REFRESH_MS = 30_000;
@@ -51,6 +51,7 @@ function MenuRow({ item, qty, onQty, ordering }: { item: MenuItem; qty: number; 
     <li id={`doce-${item.id}`} className={`flex scroll-mt-36 gap-4 rounded-xl border border-gold-100 bg-white p-4 shadow-sm transition-colors duration-700 hover:border-gold-300 ${soldOut(item) ? 'opacity-50' : ''}`}>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <h3 className="text-base font-semibold leading-snug text-forest">{item.name}</h3>
+        {item.description && <p className="line-clamp-3 text-sm leading-snug text-gray-500">{item.description}</p>}
         <Availability item={item} />
         <p className="mt-auto pt-2 text-base font-semibold text-gold-700">
           {item.sale_price !== null ? brl(item.sale_price) : 'consulte'}
@@ -194,8 +195,8 @@ export default function CardapioPage() {
               <span>{available} {available === 1 ? 'disponível' : 'disponíveis'} hoje</span>
             </p>
           </div>
-          <span className={`hidden shrink-0 rounded-full px-3 py-1 text-xs font-semibold sm:inline ${ordering ? 'bg-forest-50 text-forest' : 'bg-gray-100 text-gray-500'}`}>
-            {ordering ? 'Aceitando pedidos' : 'Só vitrine'}
+          <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${ordering ? 'hidden bg-forest-50 text-forest sm:inline' : 'bg-red-50 text-red-700'}`}>
+            {ordering ? 'Aceitando pedidos' : 'Fechado agora'}
           </span>
         </div>
       </section>

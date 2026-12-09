@@ -15,6 +15,7 @@ import m5 from '../../supabase/migrations/0005_storage_seed.sql?raw';
 import m6 from '../../supabase/migrations/0006_product_photos.sql?raw';
 import m7 from '../../supabase/migrations/0007_vitrine.sql?raw';
 import m8 from '../../supabase/migrations/0008_pedidos_site.sql?raw';
+import m10 from '../../supabase/migrations/0010_product_description.sql?raw';
 import { seedDemo } from './seed';
 
 export const DEMO_DB_NAME = 'otavio-demo-v1';
@@ -105,6 +106,9 @@ async function create(): Promise<PGlite> {
     progress('Atualizando estrutura (pedidos do site)...');
     await pg.exec(m8);
   }
+  // Descrição do produto (0010)
+  const hasDesc = await pg.query(`select 1 from information_schema.columns where table_schema = 'public' and table_name = 'products' and column_name = 'description'`);
+  if (!hasDesc.rows.length) await pg.exec(m10);
   await addDemoPhotos(pg);
   progress('Pronto');
   return pg;

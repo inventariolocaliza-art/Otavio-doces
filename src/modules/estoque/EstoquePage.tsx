@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useUrlAction } from '@/hooks/useUrlAction';
-import { Package, Plus, AlertTriangle, CalendarClock, Coins, Pencil, History, ArrowLeftRight, Boxes, List, LayoutGrid, Store, ExternalLink } from 'lucide-react';
+import { Package, Plus, AlertTriangle, CalendarClock, Coins, Pencil, History, ArrowLeftRight, Boxes, List, LayoutGrid, Store, ExternalLink, Power } from 'lucide-react';
+import { supabase, must } from '@/lib/supabase';
+import { friendlyError } from '@/lib/errors';
+import { useFetch } from '@/hooks/useFetch';
+import { useAuth } from '@/contexts/AuthContext';
+import { useUI } from '@/contexts/UIContext';
 import type { Product } from '@/lib/types';
 import { PRODUCT_KINDS, label } from '@/lib/constants';
 import { brl, daysUntil, fmtDate, num } from '@/lib/format';
@@ -75,6 +80,33 @@ function Gallery({ products, loading, onPhoto, onMove, onEdit, onShowcase }: {
   );
 }
 
+/** Abre/fecha o cardápio online para pedidos (store_settings.accept_orders). */
+function StoreToggle() {
+  const { hasModule } = useAuth();
+  const { toast } = useUI();
+  const [busy, setBusy] = useState(false);
+  const settings = useFetch(async () => (must(await supabase.from('store_settings').select('accept_orders').eq('id', 1)) as { accept_orders: boolean }[])[0] ?? null, []);
+  // mesma regra do banco: só quem tem Configurações pode alterar
+  if (!hasModule('configuracoes') || !settings.data) return null;
+  const open = settings.data.accept_orders;
+
+  async function toggle() {
+    setBusy(true);
+    const { error } = await supabase.from('store_settings').update({ accept_orders: !open, updated_at: new Date().toISOString() }).eq('id', 1);
+    setBusy(false);
+    if (error) return toast.error(friendlyError(error));
+    toast.success(open ? 'Cardápio fechado: os clientes não conseguem pedir.' : 'Cardápio aberto: já pode receber pedidos.');
+    settings.reload();
+  }
+
+  return (
+    <Button variant="outline" loading={busy} onClick={toggle} title={open ? 'Clique para fechar' : 'Clique para abrir'}
+      icon={<Power className={`h-4 w-4 ${open ? 'text-emerald-600' : 'text-red-600'}`} />}>
+      {open ? 'Cardápio aberto' : 'Cardápio fechado'}
+    </Button>
+  );
+}
+
 type Tab = 'produtos' | 'movimentacoes' | 'inventario' | 'alertas' | 'categorias';
 
 export default function EstoquePage() {
@@ -125,6 +157,7 @@ export default function EstoquePage() {
         subtitle="Mercadorias, ingredientes, embalagens e produtos acabados"
         actions={
           <>
+            <StoreToggle />
             <Button variant="outline" icon={<ExternalLink className="h-4 w-4" />} onClick={() => window.open(cardapioUrl(), '_blank', 'noopener')}>Ver cardápio</Button>
             <Button icon={<Plus className="h-4 w-4" />} onClick={() => { setEditing(null); setFormOpen(true); }}>Novo produto</Button>
           </>

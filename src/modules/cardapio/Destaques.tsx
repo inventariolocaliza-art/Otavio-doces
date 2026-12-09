@@ -11,7 +11,7 @@ import { brl, num } from '@/lib/format';
 
 export interface ShowcaseItem {
   id: string; name: string; category: string | null; unit: string; sale_price: number | null;
-  image_path: string | null; showcase_qty: number; stock_qty: number;
+  image_path: string | null; showcase_qty: number; stock_qty: number; description?: string | null;
 }
 
 const AUTOPLAY_MS = 5000;
@@ -157,7 +157,7 @@ export function Destaques({ items, onShowInMenu, renderAction }: {
               </div>
               {item.unit !== 'un' && <span className="ml-2 text-xs text-gray-500">por {item.unit}</span>}
               <h3 className="mt-4 text-lg font-bold leading-tight text-forest">{item.name}</h3>
-              <p className="mt-0.5 text-[11px] text-gray-400">Otávio Augusto · Doces finos</p>
+              <p className="mt-0.5 text-[11px] text-gray-400">{item.description || 'Otávio Augusto · Doces finos'}</p>
               <div className="mt-4 rounded-2xl bg-gold-50 p-3">
                 <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-gold-700"><Store className="h-3 w-3" />Vitrine</p>
                 <p className={`mt-1 text-2xl font-bold tabular-nums ${item.showcase_qty > 0 ? 'text-forest' : 'text-gray-300'}`}>

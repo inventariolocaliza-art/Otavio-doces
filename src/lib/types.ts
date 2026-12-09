@@ -37,6 +37,8 @@ export interface Product {
   sku: string | null;
   ncm: string | null;
   image_path: string | null;
+  /** do que é feito — aparece no cardápio */
+  description: string | null;
   active: boolean;
   created_at: string;
   product_categories?: { name: string } | null;
