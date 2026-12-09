@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { MODULES, type ModuleKey } from '@/lib/constants';
 import { Restricted, Spinner } from '@/components/ui/Misc';
 import { Button } from '@/components/ui/Button';
+import { ResetPasswordPage } from '@/modules/auth/LoginPage';
 
 export function FullScreenLoader() {
   return (
@@ -20,6 +21,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (loading) return <FullScreenLoader />;
   if (!session) return <Navigate to="/login" replace />;
   if (!profile) return <FullScreenLoader />;
+  // conta criada pelo proprietário com senha provisória: troca obrigatória no primeiro acesso
+  if (session.user.user_metadata?.must_change_password) return <ResetPasswordPage firstAccess />;
   if (!profile.active) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-forest p-4">

@@ -131,10 +131,10 @@ function NewUserModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
     const email = l.includes('@') ? l : `${l}@otavio.local`;
     if (name.trim().length < 2) return toast.error('Informe o nome.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast.error('Informe um usuário ou e-mail válido.');
-    if (pwd.length < 6) return toast.error('A senha deve ter pelo menos 6 caracteres.');
+    if (!pwd) return toast.error('Informe a senha provisória.');
     setBusy(true);
     try {
-      const { data, error } = await signupClient.auth.signUp({ email, password: pwd, options: { data: { full_name: name.trim() } } });
+      const { data, error } = await signupClient.auth.signUp({ email, password: pwd, options: { data: { full_name: name.trim(), must_change_password: true } } });
       if (error) throw error;
       // Supabase devolve usuário sem identidades quando o e-mail já existe
       if (!data.user || data.user.identities?.length === 0) throw new Error('Já existe um usuário com esse e-mail.');
@@ -156,7 +156,8 @@ function NewUserModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
         <Input label="Nome" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
         <Input label="Usuário ou e-mail" value={login} onChange={(e) => setLogin(e.target.value)} autoCapitalize="none" autoComplete="off"
           hint="Pode ser só um nome, ex.: maria. Ela entra com esse nome e a senha abaixo." />
-        <Input label="Senha" type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} autoComplete="new-password" hint="Mínimo de 6 caracteres." />
+        <Input label="Senha provisória" value={pwd} onChange={(e) => setPwd(e.target.value)} autoComplete="off" placeholder="123"
+          hint="No primeiro acesso o sistema pede para a pessoa criar a própria senha." />
       </div>
     </Modal>
   );

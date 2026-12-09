@@ -190,7 +190,7 @@ export function LoginPage() {
   );
 }
 
-export function ResetPasswordPage() {
+export function ResetPasswordPage({ firstAccess = false }: { firstAccess?: boolean }) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -199,7 +199,8 @@ export function ResetPasswordPage() {
     e.preventDefault();
     if (password.length < 6) return setMsg({ ok: false, text: 'A senha deve ter pelo menos 6 caracteres.' });
     setBusy(true);
-    const { error } = await supabase.auth.updateUser({ password });
+    // limpa a marca de senha provisória; a sessão atualizada libera o sistema sozinha
+    const { error } = await supabase.auth.updateUser({ password, data: { must_change_password: false } });
     setBusy(false);
     setMsg(error ? { ok: false, text: friendlyError(error) } : { ok: true, text: 'Senha alterada com sucesso! Você já pode usar o sistema.' });
   }
@@ -207,7 +208,8 @@ export function ResetPasswordPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-cream p-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-8 shadow-soft">
-        <h1 className="font-serif text-2xl font-semibold text-forest">Nova senha</h1>
+        <h1 className="font-serif text-2xl font-semibold text-forest">{firstAccess ? 'Primeiro acesso' : 'Nova senha'}</h1>
+        {firstAccess && <p className="text-sm text-gray-600">Sua senha é provisória. Crie uma senha pessoal para continuar.</p>}
         <Input label="Nova senha" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
         {msg && <p className={`rounded-lg px-3 py-2 text-sm ${msg.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'}`}>{msg.text}</p>}
         <Button type="submit" className="w-full" loading={busy}>Salvar nova senha</Button>
